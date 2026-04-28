@@ -1,0 +1,499 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template assignsubmission_gitrepo/repository_info
+
+    Template to display repository information and commits.
+
+    Context variables required for this template:
+    * repo - Repository object
+    * platform_name - Display name of the platform
+    * commits - Array of commit objects
+    * has_commits - Boolean indicating if there are commits
+    * statistics - Statistics object
+    * repo_url - Repository URL
+    * branch - Branch name
+    * last_synced - Last sync time formatted
+    * sync_status - Current sync status
+    * sync_status_class - CSS class for sync status badge
+
+    Example context (json):
+    {
+        "platform_name": "GitHub",
+        "repo_url": "https://github.com/user/repo",
+        "branch": "main",
+        "last_synced": "2024-01-15 10:30",
+        "sync_status": "success",
+        "sync_status_class": "badge-success",
+        "has_commits": true,
+        "commits": [
+            {
+                "commit_hash": "abc123def456",
+                "author_name": "John Doe",
+                "author_email": "john@example.com",
+                "message": "Fix bug in login",
+                "commit_date": 1705312200,
+                "files_changed": 3,
+                "insertions": 45,
+                "deletions": 12
+            }
+        ],
+        "statistics": {
+            "total_commits": 25,
+            "total_insertions": 1500,
+            "total_deletions": 300,
+            "unique_authors": 3
+        }
+    }
+}}
+<div class="assignsubmission-gitrepo-view">
+    {{! Repository Header }}
+    <div class="card mb-3">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">
+                <i class="fa fa-git-square mr-2" aria-hidden="true"></i>
+                {{platform_name}}: {{repo.repo_owner}}/{{repo.repo_name}}
+            </h5>
+            <span class="badge {{sync_status_class}}">{{sync_status}}</span>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <p>
+                        <strong>{{#str}}repositoryurl, assignsubmission_gitrepo{{/str}}:</strong>
+                        <a href="{{repo_url}}" target="_blank" rel="noopener">{{repo_url}}</a>
+                    </p>
+                    <p>
+                        <strong>{{#str}}branch, assignsubmission_gitrepo{{/str}}:</strong>
+                        <code>{{branch}}</code>
+                    </p>
+                </div>
+                <div class="col-md-6">
+                    <p>
+                        <strong>{{#str}}lastsynced, assignsubmission_gitrepo{{/str}}:</strong>
+                        {{last_synced}}
+                    </p>
+                    {{#repo.sync_error}}
+                    <div class="alert alert-danger">
+                        <strong>{{#str}}syncerror, assignsubmission_gitrepo{{/str}}:</strong>
+                        {{repo.sync_error}}
+                    </div>
+                    {{/repo.sync_error}}
+                </div>
+            </div>
+            {{! Sync Button }}
+            {{#can_sync}}
+            <div class="mt-3">
+                <button type="button" class="btn btn-primary gitrepo-sync-btn" data-sync-url="{{sync_url}}">
+                    <i class="fa fa-refresh mr-1" aria-hidden="true"></i>
+                    {{#str}}syncnow, assignsubmission_gitrepo{{/str}}
+                </button>
+                {{#is_github}}
+                <button type="button" class="btn btn-outline-success ml-2 gitrepo-download-btn" data-download-url="{{download_url}}">
+                    <i class="fa fa-download mr-1" aria-hidden="true"></i>
+                    {{#str}}downloadreposource, assignsubmission_gitrepo{{/str}}
+                </button>
+                {{/is_github}}
+                <a href="{{repo_url}}" target="_blank" rel="noopener" class="btn btn-outline-secondary ml-2">
+                    <i class="fa fa-external-link mr-1" aria-hidden="true"></i>
+                    {{#str}}viewonplatform, assignsubmission_gitrepo, {{platform_name}}{{/str}}
+                </a>
+                {{#is_github}}
+                <a href="{{issues_url}}" class="btn btn-outline-primary ml-2">
+                    <i class="fa fa-bug mr-1" aria-hidden="true"></i>
+                    {{#str}}githubissues, assignsubmission_gitrepo{{/str}}
+                </a>
+                {{/is_github}}
+                <span class="ml-2 text-muted gitrepo-sync-msg" style="font-size: 12px;"></span>
+            </div>
+            {{/can_sync}}
+            {{^can_sync}}
+            <div class="mt-3">
+                <a href="{{repo_url}}" target="_blank" rel="noopener" class="btn btn-outline-secondary">
+                    <i class="fa fa-external-link mr-1" aria-hidden="true"></i>
+                    {{#str}}viewonplatform, assignsubmission_gitrepo, {{platform_name}}{{/str}}
+                </a>
+                {{#is_github}}
+                <a href="{{issues_url}}" class="btn btn-outline-primary ml-2">
+                    <i class="fa fa-bug mr-1" aria-hidden="true"></i>
+                    {{#str}}githubissues, assignsubmission_gitrepo{{/str}}
+                </a>
+                {{/is_github}}
+            </div>
+            {{/can_sync}}
+        </div>
+    </div>
+
+    {{! Statistics }}
+    <div class="card mb-3">
+        <div class="card-header">
+            <h5 class="mb-0">{{#str}}statistics, assignsubmission_gitrepo{{/str}}</h5>
+        </div>
+        <div class="card-body">
+            <div class="row text-center">
+                <div class="col-md-3 col-6 mb-2">
+                    <div class="h3 mb-0">{{statistics.total_commits}}</div>
+                    <small class="text-muted">{{#str}}totalcommits, assignsubmission_gitrepo{{/str}}</small>
+                </div>
+                <div class="col-md-3 col-6 mb-2">
+                    <div class="h3 mb-0 text-success">+{{statistics.total_insertions}}</div>
+                    <small class="text-muted">{{#str}}totalinsertions, assignsubmission_gitrepo{{/str}}</small>
+                </div>
+                <div class="col-md-3 col-6 mb-2">
+                    <div class="h3 mb-0 text-danger">-{{statistics.total_deletions}}</div>
+                    <small class="text-muted">{{#str}}totaldeletions, assignsubmission_gitrepo{{/str}}</small>
+                </div>
+                <div class="col-md-3 col-6 mb-2">
+                    <div class="h3 mb-0">{{statistics.unique_authors}}</div>
+                    <small class="text-muted">{{#str}}uniqueauthors, assignsubmission_gitrepo{{/str}}</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{! Commit Heatmap }}
+    <div class="card mb-3">
+        <div class="card-header">
+            <h5 class="mb-0">提交记录</h5>
+        </div>
+        <div class="card-body">
+            <p class="text-muted mb-3">
+                {{#str}}commitheatmapdesc, assignsubmission_gitrepo{{/str}}:
+                <strong>{{heatmap_total}}</strong>
+                <span class="ml-2">{{heatmap_period}}</span>
+            </p>
+
+            <div style="width:100%; overflow-x:auto; border:1px solid #eee; border-radius:6px; padding:10px;">
+                <div style="display:inline-block; min-width:100%;">
+                    <div style="display:flex; padding-left:34px; margin-bottom:8px; color:#666; font-size:12px; gap:4px;">
+                        {{#heatmap_weeks}}
+                        <span style="display:inline-block; width:18px; text-align:left; white-space:nowrap;">
+                            {{#has_month_label}}{{month_label}}{{/has_month_label}}
+                        </span>
+                        {{/heatmap_weeks}}
+                    </div>
+
+                    <div style="display:flex; align-items:flex-start;">
+                        <div style="display:flex; flex-direction:column; gap:4px; width:28px; color:#666; font-size:12px; padding-top:2px;">
+                            <span>一</span>
+                            <span></span>
+                            <span>三</span>
+                            <span></span>
+                            <span>五</span>
+                            <span></span>
+                            <span>日</span>
+                        </div>
+
+                        <div style="display:flex; gap:4px; flex:1;">
+                            {{#heatmap_weeks}}
+                            <div style="display:flex; flex-direction:column; gap:4px;">
+                                {{#days}}
+                                <span
+                                    style="display:inline-block; width:16px; height:16px; border-radius:3px; border:1px solid #f0f0f0; background: {{level_color}};"
+                                    title="{{date}} - {{count_text}}"
+                                    aria-label="{{date}} - {{count_text}}"></span>
+                                {{/days}}
+                            </div>
+                            {{/heatmap_weeks}}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-2 text-muted" style="font-size: 12px;">
+                颜色从浅到深表示当天提交次数从少到多。
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-6 mb-3">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">{{#str}}latestcommits, assignsubmission_gitrepo{{/str}}</h5>
+                </div>
+                <div class="card-body p-0">
+                    {{#has_commits}}
+                    <div class="list-group list-group-flush">
+                        {{#commits}}
+                        <div class="list-group-item">
+                            <div class="d-flex w-100 justify-content-between">
+                                <div>
+                                    <code class="mr-2">{{short_hash}}</code>
+                                    <span class="commit-message">{{message}}</span>
+                                </div>
+                                <small class="text-muted text-nowrap">
+                                    {{#commit_date_formatted}}{{commit_date_formatted}}{{/commit_date_formatted}}
+                                    {{^commit_date_formatted}}{{commit_date}}{{/commit_date_formatted}}
+                                </small>
+                            </div>
+                            <div class="mt-1">
+                                <small class="text-muted">{{author_name}}</small>
+                                <span class="ml-3">
+                                    <small class="text-success mr-1">+{{insertions}}</small>
+                                    <small class="text-danger">-{{deletions}}</small>
+                                </span>
+                                {{#diff_url}}
+                                <a href="{{diff_url}}" class="btn btn-sm btn-outline-primary ml-2">
+                                    <small>{{#str}}viewdiff, assignsubmission_gitrepo{{/str}}</small>
+                                </a>
+                                {{/diff_url}}
+                            </div>
+                        </div>
+                        {{/commits}}
+                    </div>
+                    {{/has_commits}}
+                    {{^has_commits}}
+                    <div class="p-4 text-center text-muted">{{#str}}nocommits, assignsubmission_gitrepo{{/str}}</div>
+                    {{/has_commits}}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6 mb-3">
+            <div class="card h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">{{#str}}githubissues, assignsubmission_gitrepo{{/str}}</h5>
+                    {{#is_github}}
+                    <a href="{{issues_url}}" class="btn btn-sm btn-outline-primary">{{#str}}githubissues, assignsubmission_gitrepo{{/str}}</a>
+                    {{/is_github}}
+                </div>
+                <div class="card-body p-0">
+                    {{#has_issues}}
+                    <div class="list-group list-group-flush">
+                        {{#issues}}
+                        <div class="list-group-item">
+                            <div class="d-flex justify-content-between">
+                                <strong>#{{issue_number}} {{title}}</strong>
+                                <small class="text-muted">{{state_label}}</small>
+                            </div>
+                            <div class="mt-1">
+                                <small class="text-muted">{{updated_formatted}}</small>
+                                <a href="{{html_url}}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary ml-2">GitHub</a>
+                            </div>
+                        </div>
+                        {{/issues}}
+                    </div>
+                    {{/has_issues}}
+                    {{^has_issues}}
+                    <div class="p-4 text-center text-muted">{{#str}}noissuesyet, assignsubmission_gitrepo{{/str}}</div>
+                    {{/has_issues}}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var msg = document.querySelector('.gitrepo-sync-msg');
+
+    function extractPayload(text) {
+        var raw = (text || '').trim();
+        if (!raw) {
+            return null;
+        }
+        // 1) Direct JSON.
+        try {
+            var direct = JSON.parse(raw);
+            if (direct && typeof direct.success !== 'undefined') {
+                return direct;
+            }
+        } catch (e) {}
+
+        // 2) Line-by-line JSON.
+        var lines = raw.split(/\r?\n/);
+        for (var i = lines.length - 1; i >= 0; i--) {
+            var line = lines[i].trim();
+            if (!line) {
+                continue;
+            }
+            try {
+                var lined = JSON.parse(line);
+                if (lined && typeof lined.success !== 'undefined') {
+                    return lined;
+                }
+            } catch (e2) {}
+        }
+
+        // 3) Brace matching: parse any JSON object chunk containing "success".
+        for (var start = 0; start < raw.length; start++) {
+            if (raw[start] !== '{') {
+                continue;
+            }
+            var depth = 0;
+            for (var end = start; end < raw.length; end++) {
+                var ch = raw[end];
+                if (ch === '{') {
+                    depth++;
+                } else if (ch === '}') {
+                    depth--;
+                    if (depth === 0) {
+                        var chunk = raw.slice(start, end + 1);
+                        if (chunk.indexOf('"success"') < 0) {
+                            break;
+                        }
+                        try {
+                            var obj = JSON.parse(chunk);
+                            if (obj && typeof obj.success !== 'undefined') {
+                                return obj;
+                            }
+                        } catch (e3) {}
+                        break;
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    function parseAjaxResponse(res) {
+        return res.text().then(function(text) {
+            var data = extractPayload(text);
+            if (!res.ok || !data) {
+                throw new Error('操作失败，请重试');
+            }
+            if (data.success !== true) {
+                throw new Error(data.message || '操作失败，请重试');
+            }
+            return data;
+        });
+    }
+
+    function requestAjaxPayload(url) {
+        return fetch(url, {
+            method: 'GET',
+            credentials: 'same-origin'
+        }).then(function(res) {
+            return res.text().then(function(text) {
+                var data = extractPayload(text);
+                if (!res.ok || !data) {
+                    throw new Error('操作失败，请重试');
+                }
+                return data;
+            });
+        });
+    }
+
+    function bindAjaxButton(selector, attrName, pendingText, defaultDoneText, options) {
+        options = options || {};
+        var btn = document.querySelector(selector);
+        if (!btn) {
+            return;
+        }
+        btn.addEventListener('click', function() {
+            var url = btn.getAttribute(attrName);
+            if (!url) {
+                return;
+            }
+            btn.disabled = true;
+            if (msg) {
+                msg.textContent = pendingText;
+            }
+            fetch(url + (url.indexOf('?') >= 0 ? '&' : '?') + 'ajax=1', {
+                method: 'GET',
+                credentials: 'same-origin'
+            }).then(function(res) {
+                return parseAjaxResponse(res);
+            }).then(function(data) {
+                if (msg) {
+                    msg.textContent = defaultDoneText;
+                }
+                window.setTimeout(function() {
+                    window.location.reload();
+                }, 600);
+            }).catch(function(err) {
+                if (typeof options.onError === 'function') {
+                    options.onError(err, url, msg);
+                    return;
+                }
+                if (msg) {
+                    msg.textContent = (err && err.message) ? err.message : '操作失败，请重试';
+                }
+            }).finally(function() {
+                btn.disabled = false;
+            });
+        });
+    }
+
+    function bindDownloadButton(selector, attrName) {
+        var btn = document.querySelector(selector);
+        if (!btn) {
+            return;
+        }
+        var inProgress = false;
+        btn.addEventListener('click', function() {
+            if (inProgress) {
+                return;
+            }
+            var url = btn.getAttribute(attrName);
+            if (!url) {
+                return;
+            }
+
+            inProgress = true;
+            btn.disabled = true;
+            if (msg) {
+                msg.textContent = '正在准备下载快照...';
+            }
+
+            requestAjaxPayload(url + (url.indexOf('?') >= 0 ? '&' : '?') + 'ajax=1')
+                .then(function(data) {
+                    if (!data || data.success !== true) {
+                        throw new Error((data && data.message) ? data.message : '下载失败，请重试');
+                    }
+                    var frame = document.getElementById('gitrepo-download-frame');
+                    if (!frame) {
+                        frame = document.createElement('iframe');
+                        frame.id = 'gitrepo-download-frame';
+                        frame.style.display = 'none';
+                        document.body.appendChild(frame);
+                    }
+                    frame.src = url + (url.indexOf('?') >= 0 ? '&' : '?') + 'dl=' + Date.now();
+                    if (msg) {
+                        msg.textContent = data.message || '下载已开始，请查看浏览器下载列表。';
+                    }
+                })
+                .catch(function(err) {
+                    if (msg) {
+                        msg.textContent = (err && err.message) ? err.message : '下载失败，请重试';
+                    }
+                })
+                .finally(function() {
+                    inProgress = false;
+                    btn.disabled = false;
+                });
+        });
+    }
+
+    bindAjaxButton('.gitrepo-sync-btn', 'data-sync-url', '同步中...', '同步完成');
+    bindDownloadButton('.gitrepo-download-btn', 'data-download-url');
+});
+</script>
+
+<style>
+.assignsubmission-gitrepo-view .commit-message {
+    word-break: break-word;
+}
+.assignsubmission-gitrepo-view .list-group-item {
+    border-left: none;
+    border-right: none;
+}
+.assignsubmission-gitrepo-view .list-group-item:first-child {
+    border-top: none;
+}
+</style>

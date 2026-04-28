@@ -1,0 +1,107 @@
+{{!
+    Diff viewer template.
+
+    Context variables:
+    * commit - Commit object
+    * files - Array of file diffs
+    * stats - Overall stats
+    * platform_url - Link to view on platform
+    * too_large - Whether diff is too large to display
+}}
+<div class="diff-viewer-container">
+    {{! Commit Header }}
+    <div class="card mb-3">
+        <div class="card-header">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <code class="mr-2">{{commit.short_hash}}</code>
+                    <strong>{{commit.message}}</strong>
+                </div>
+                {{#platform_url}}
+                <a href="{{platform_url}}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary">
+                    <i class="fa fa-external-link mr-1" aria-hidden="true"></i>
+                    {{#str}}viewonplatform, assignsubmission_gitrepo, {{platform_name}}{{/str}}
+                </a>
+                {{/platform_url}}
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <p class="mb-1">
+                        <i class="fa fa-user mr-1" aria-hidden="true"></i>
+                        <strong>{{commit.author_name}}</strong>
+                        &lt;{{commit.author_email}}&gt;
+                    </p>
+                    <p class="mb-0 text-muted">
+                        <i class="fa fa-clock-o mr-1" aria-hidden="true"></i>
+                        {{commit.date_formatted}}
+                    </p>
+                </div>
+                <div class="col-md-6 text-md-right">
+                    <span class="badge badge-secondary mr-1">{{stats.total}} files</span>
+                    <span class="badge badge-success">+{{stats.additions}}</span>
+                    <span class="badge badge-danger">-{{stats.deletions}}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{! Diff Content }}
+    {{#too_large}}
+    <div class="alert alert-warning">
+        <i class="fa fa-exclamation-triangle mr-2" aria-hidden="true"></i>
+        {{#str}}difftoobig, assignsubmission_gitrepo{{/str}}
+        {{#platform_url}}
+        <a href="{{platform_url}}" target="_blank" rel="noopener" class="alert-link ml-2">
+            {{#str}}viewlargediff, assignsubmission_gitrepo, {{platform_name}}{{/str}}
+        </a>
+        {{/platform_url}}
+    </div>
+    {{/too_large}}
+
+    {{^too_large}}
+    {{#files.length}}
+    <div class="card">
+        <div class="card-header">
+            <h6 class="mb-0">Changed Files ({{files.length}})</h6>
+        </div>
+        <ul class="diff-file-list">
+            {{#files}}
+            <li>
+                <div>
+                    <span class="file-status file-status-{{status}}">{{status}}</span>
+                    <code class="ml-2">{{filename}}</code>
+                </div>
+                <div>
+                    <span class="text-success">+{{additions}}</span>
+                    <span class="text-danger ml-2">-{{deletions}}</span>
+                </div>
+            </li>
+            {{/files}}
+        </ul>
+    </div>
+
+    {{#files}}
+    {{#patch}}
+    <div class="card mt-3">
+        <div class="card-header">
+            <code>{{filename}}</code>
+        </div>
+        <div class="card-body p-0">
+            <div class="diff-viewer">
+                <pre class="mb-0">{{patch}}</pre>
+            </div>
+        </div>
+    </div>
+    {{/patch}}
+    {{/files}}
+    {{/files.length}}
+
+    {{^files.length}}
+    <div class="alert alert-info">
+        {{#str}}nodiffavailable, assignsubmission_gitrepo{{/str}}
+    </div>
+    {{/files.length}}
+    {{/too_large}}
+</div>

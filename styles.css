@@ -1,0 +1,282 @@
+/**
+ * Styles for assignsubmission_gitrepo plugin.
+ *
+ * @package    assignsubmission_gitrepo
+ * @copyright  2024 Your Name
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+/* Repository info card */
+.assignsubmission-gitrepo-view .card {
+    border-radius: 0.5rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.assignsubmission-gitrepo-view .card-header {
+    background-color: #f8f9fa;
+    border-bottom: 1px solid #e9ecef;
+}
+
+/* Commit list */
+.assignsubmission-gitrepo-view .commit-message {
+    word-break: break-word;
+    max-width: 500px;
+    display: inline-block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.assignsubmission-gitrepo-view .list-group-item {
+    transition: background-color 0.15s ease-in-out;
+}
+
+.assignsubmission-gitrepo-view .list-group-item:hover {
+    background-color: #f8f9fa;
+}
+
+/* Commit heatmap */
+.assignsubmission-gitrepo-view .gitrepo-heatmap {
+    display: flex;
+    gap: 3px;
+    flex-wrap: wrap;
+}
+
+.assignsubmission-gitrepo-view .gitrepo-heatmap-week {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.assignsubmission-gitrepo-view .gitrepo-heatmap-day {
+    width: 12px;
+    height: 12px;
+    border-radius: 2px;
+    display: inline-block;
+    background-color: #ebedf0;
+}
+
+.assignsubmission-gitrepo-view .gitrepo-heatmap-day.level-1 {
+    background-color: #c6e48b;
+}
+
+.assignsubmission-gitrepo-view .gitrepo-heatmap-day.level-2 {
+    background-color: #7bc96f;
+}
+
+.assignsubmission-gitrepo-view .gitrepo-heatmap-day.level-3 {
+    background-color: #239a3b;
+}
+
+.assignsubmission-gitrepo-view .gitrepo-heatmap-day.level-4 {
+    background-color: #196127;
+}
+
+.assignsubmission-gitrepo-view .gitrepo-heatmap-legend {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+}
+
+/* Commit hash styling */
+.assignsubmission-gitrepo-view code {
+    background-color: #f1f3f4;
+    padding: 0.125rem 0.375rem;
+    border-radius: 0.25rem;
+    font-size: 0.875rem;
+    color: #24292e;
+}
+
+/* Statistics cards */
+.assignsubmission-gitrepo-view .stats-value {
+    font-size: 2rem;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.assignsubmission-gitrepo-view .stats-label {
+    font-size: 0.875rem;
+    color: #6c757d;
+}
+
+/* Sync status badges */
+.assignsubmission-gitrepo-view .badge-success {
+    background-color: #28a745;
+}
+
+.assignsubmission-gitrepo-view .badge-warning {
+    background-color: #ffc107;
+    color: #212529;
+}
+
+.assignsubmission-gitrepo-view .badge-danger {
+    background-color: #dc3545;
+}
+
+.assignsubmission-gitrepo-view .badge-info {
+    background-color: #17a2b8;
+}
+
+/* Platform icons */
+.platform-icon {
+    width: 24px;
+    height: 24px;
+    vertical-align: middle;
+    margin-right: 0.5rem;
+}
+
+.platform-icon-github {
+    color: #24292e;
+}
+
+/* OAuth status alerts */
+.oauth-status-connected {
+    border-left: 4px solid #28a745;
+}
+
+.oauth-status-disconnected {
+    border-left: 4px solid #ffc107;
+}
+
+/* Diff viewer styles */
+.diff-viewer {
+    font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+    font-size: 12px;
+    line-height: 1.5;
+    overflow-x: auto;
+}
+
+.diff-viewer .diff-line {
+    padding: 0 10px;
+    white-space: pre;
+}
+
+.diff-viewer .diff-line-add {
+    background-color: #e6ffec;
+    color: #22863a;
+}
+
+.diff-viewer .diff-line-del {
+    background-color: #ffebe9;
+    color: #cb2431;
+}
+
+.diff-viewer .diff-line-header {
+    background-color: #f1f8ff;
+    color: #032f62;
+    font-weight: 600;
+}
+
+/* File list in diff */
+.diff-file-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.diff-file-list li {
+    padding: 0.5rem 1rem;
+    border-bottom: 1px solid #e1e4e8;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.diff-file-list li:last-child {
+    border-bottom: none;
+}
+
+.diff-file-list .file-status {
+    padding: 0.125rem 0.5rem;
+    border-radius: 0.25rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.diff-file-list .file-status-added {
+    background-color: #28a745;
+    color: white;
+}
+
+.diff-file-list .file-status-modified {
+    background-color: #ffc107;
+    color: #212529;
+}
+
+.diff-file-list .file-status-deleted {
+    background-color: #dc3545;
+    color: white;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .assignsubmission-gitrepo-view .commit-message {
+        max-width: 200px;
+    }
+
+    .assignsubmission-gitrepo-view .stats-value {
+        font-size: 1.5rem;
+    }
+}
+
+/* Animation for sync status */
+@keyframes pulse {
+    0% { opacity: 1; }
+    50% { opacity: 0.5; }
+    100% { opacity: 1; }
+}
+
+.sync-status-syncing {
+    animation: pulse 1.5s ease-in-out infinite;
+}
+
+/* Empty state */
+.empty-state {
+    padding: 3rem 1rem;
+    text-align: center;
+    color: #6c757d;
+}
+
+.empty-state .icon {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+    opacity: 0.5;
+}
+
+/* Timeline view for commits */
+.commit-timeline {
+    position: relative;
+    padding-left: 30px;
+}
+
+.commit-timeline::before {
+    content: '';
+    position: absolute;
+    left: 10px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background-color: #e1e4e8;
+}
+
+.commit-timeline-item {
+    position: relative;
+    padding-bottom: 1.5rem;
+}
+
+.commit-timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -24px;
+    top: 4px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: #0366d6;
+    border: 2px solid white;
+    box-shadow: 0 0 0 2px #e1e4e8;
+}
+
+.commit-timeline-item:last-child {
+    padding-bottom: 0;
+}

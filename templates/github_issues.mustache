@@ -1,0 +1,68 @@
+{{!
+    GitHub issues list for a repository submission.
+
+    @template assignsubmission_gitrepo/github_issues
+}}
+<div class="assignsubmission-gitrepo-issues">
+    <div class="card mb-3">
+        <div class="card-body">
+            <p class="mb-2">
+                <strong>{{#str}}repositoryurl, assignsubmission_gitrepo{{/str}}:</strong>
+                <a href="{{repo.repo_url}}" target="_blank" rel="noopener">{{repo.repo_url}}</a>
+            </p>
+            {{#can_sync}}
+            <div class="mt-2">
+                <a href="{{sync_url}}" class="btn btn-primary">
+                    <i class="fa fa-refresh mr-1" aria-hidden="true"></i>
+                    {{#str}}syncissues, assignsubmission_gitrepo{{/str}}
+                </a>
+            </div>
+            {{/can_sync}}
+        </div>
+    </div>
+
+    {{^has_issues}}
+    <div class="alert alert-info">
+        {{#str}}noissuesyet, assignsubmission_gitrepo{{/str}}
+    </div>
+    {{/has_issues}}
+
+    {{#has_issues}}
+    <div class="list-group">
+        {{#issues}}
+        <div class="list-group-item">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <span class="badge badge-secondary mr-2">#{{issue_number}}</span>
+                    <span class="badge badge-secondary mr-2">{{state_label}}</span>
+                    <strong>{{title}}</strong>
+                </div>
+                <small class="text-muted">{{updated}}</small>
+            </div>
+            {{#body_short}}
+            <div class="mt-2 text-muted small">{{{body_short}}}</div>
+            {{/body_short}}
+            <div class="mt-2">
+                <a href="{{html_url}}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">
+                    <i class="fa fa-external-link mr-1" aria-hidden="true"></i>
+                    {{#str}}viewonplatform, assignsubmission_gitrepo, {{platform_name}}{{/str}}
+                </a>
+            </div>
+
+            {{#can_comment}}
+            <form method="post" action="{{form_action}}" class="mt-3">
+                <input type="hidden" name="sesskey" value="{{sesskey}}">
+                <input type="hidden" name="action" value="comment">
+                <input type="hidden" name="issueid" value="{{id}}">
+                <label for="issue-comment-{{id}}" class="sr-only">{{#str}}issuecommentlabel, assignsubmission_gitrepo{{/str}}</label>
+                <textarea id="issue-comment-{{id}}" name="body" class="form-control" rows="3" placeholder="{{#str}}issuecommentplaceholder, assignsubmission_gitrepo{{/str}}"></textarea>
+                <div class="mt-2">
+                    <button type="submit" class="btn btn-primary btn-sm">{{#str}}postissuecomment, assignsubmission_gitrepo{{/str}}</button>
+                </div>
+            </form>
+            {{/can_comment}}
+        </div>
+        {{/issues}}
+    </div>
+    {{/has_issues}}
+</div>

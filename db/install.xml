@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<XMLDB PATH="mod/assign/submission/gitrepo/db" VERSION="20241201" COMMENT="XMLDB file for Moodle assignsubmission_gitrepo plugin">
+  <TABLES>
+    <!-- Table: assignsubmission_gitrepo - Main repository submission records -->
+    <TABLE NAME="assignsubmission_gitrepo" COMMENT="Stores git repository submission data">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="assignment" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Assignment ID"/>
+        <FIELD NAME="submission" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Submission ID"/>
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="User ID"/>
+        <FIELD NAME="groupid" TYPE="int" LENGTH="10" NOTNULL="false" DEFAULT="0" SEQUENCE="false" COMMENT="Group ID for group submissions"/>
+        <FIELD NAME="platform" TYPE="char" LENGTH="20" NOTNULL="true" SEQUENCE="false" COMMENT="Platform: github"/>
+        <FIELD NAME="repo_url" TYPE="char" LENGTH="500" NOTNULL="true" SEQUENCE="false" COMMENT="Full repository URL"/>
+        <FIELD NAME="repo_name" TYPE="char" LENGTH="255" NOTNULL="false" SEQUENCE="false" COMMENT="Repository name"/>
+        <FIELD NAME="repo_owner" TYPE="char" LENGTH="255" NOTNULL="false" SEQUENCE="false" COMMENT="Repository owner/organization"/>
+        <FIELD NAME="branch" TYPE="char" LENGTH="100" NOTNULL="false" DEFAULT="main" SEQUENCE="false" COMMENT="Branch to track"/>
+        <FIELD NAME="is_private" TYPE="int" LENGTH="1" NOTNULL="false" DEFAULT="0" SEQUENCE="false" COMMENT="Whether repository is private"/>
+        <FIELD NAME="last_commit_hash" TYPE="char" LENGTH="64" NOTNULL="false" SEQUENCE="false" COMMENT="Last synced commit hash"/>
+        <FIELD NAME="last_synced" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false" COMMENT="Last sync timestamp"/>
+        <FIELD NAME="sync_status" TYPE="char" LENGTH="20" NOTNULL="false" DEFAULT="pending" SEQUENCE="false" COMMENT="Sync status: pending, syncing, success, failed"/>
+        <FIELD NAME="sync_error" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Error message if sync failed"/>
+        <FIELD NAME="snapshot_time" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false" COMMENT="Snapshot timestamp after due date"/>
+        <FIELD NAME="snapshot_path" TYPE="char" LENGTH="500" NOTNULL="false" SEQUENCE="false" COMMENT="Local snapshot path after due date"/>
+        <FIELD NAME="snapshot_cutoff_time" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false" COMMENT="Snapshot timestamp after cutoff date"/>
+        <FIELD NAME="snapshot_cutoff_path" TYPE="char" LENGTH="500" NOTNULL="false" SEQUENCE="false" COMMENT="Local snapshot path after cutoff date"/>
+        <FIELD NAME="snapshot_error" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Last snapshot error message"/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="assignment" TYPE="foreign" FIELDS="assignment" REFTABLE="assign" REFFIELDS="id"/>
+        <KEY NAME="submission" TYPE="foreign" FIELDS="submission" REFTABLE="assign_submission" REFFIELDS="id"/>
+        <KEY NAME="userid" TYPE="foreign" FIELDS="userid" REFTABLE="user" REFFIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="assignment_idx" UNIQUE="false" FIELDS="assignment"/>
+        <INDEX NAME="submission_idx" UNIQUE="false" FIELDS="submission"/>
+        <INDEX NAME="userid_idx" UNIQUE="false" FIELDS="userid"/>
+        <INDEX NAME="platform_idx" UNIQUE="false" FIELDS="platform"/>
+        <INDEX NAME="groupid_idx" UNIQUE="false" FIELDS="groupid"/>
+      </INDEXES>
+    </TABLE>
+
+    <!-- Table: assignsubmission_gitrepo_commits - Commit logs -->
+    <TABLE NAME="assignsubmission_gitrepo_commits" COMMENT="Stores git commit logs for repositories">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="repoid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Reference to gitrepo table"/>
+        <FIELD NAME="commit_hash" TYPE="char" LENGTH="64" NOTNULL="true" SEQUENCE="false" COMMENT="Full commit SHA hash"/>
+        <FIELD NAME="author_name" TYPE="char" LENGTH="255" NOTNULL="false" SEQUENCE="false" COMMENT="Git author name"/>
+        <FIELD NAME="author_email" TYPE="char" LENGTH="255" NOTNULL="false" SEQUENCE="false" COMMENT="Git author email"/>
+        <FIELD NAME="committer_name" TYPE="char" LENGTH="255" NOTNULL="false" SEQUENCE="false" COMMENT="Git committer name"/>
+        <FIELD NAME="committer_email" TYPE="char" LENGTH="255" NOTNULL="false" SEQUENCE="false" COMMENT="Git committer email"/>
+        <FIELD NAME="message" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Commit message"/>
+        <FIELD NAME="commit_date" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Commit timestamp"/>
+        <FIELD NAME="files_changed" TYPE="int" LENGTH="10" NOTNULL="false" DEFAULT="0" SEQUENCE="false" COMMENT="Number of files changed"/>
+        <FIELD NAME="insertions" TYPE="int" LENGTH="10" NOTNULL="false" DEFAULT="0" SEQUENCE="false" COMMENT="Lines added"/>
+        <FIELD NAME="deletions" TYPE="int" LENGTH="10" NOTNULL="false" DEFAULT="0" SEQUENCE="false" COMMENT="Lines deleted"/>
+        <FIELD NAME="parent_hash" TYPE="char" LENGTH="64" NOTNULL="false" SEQUENCE="false" COMMENT="Parent commit hash"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="repoid" TYPE="foreign" FIELDS="repoid" REFTABLE="assignsubmission_gitrepo" REFFIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="repoid_idx" UNIQUE="false" FIELDS="repoid"/>
+        <INDEX NAME="commit_hash_idx" UNIQUE="false" FIELDS="commit_hash"/>
+        <INDEX NAME="author_email_idx" UNIQUE="false" FIELDS="author_email"/>
+        <INDEX NAME="commit_date_idx" UNIQUE="false" FIELDS="commit_date"/>
+      </INDEXES>
+    </TABLE>
+
+    <!-- Table: assignsubmission_gitrepo_config - Assignment-level configuration -->
+    <TABLE NAME="assignsubmission_gitrepo_config" COMMENT="Assignment-level configuration for git repository submissions">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="assignment" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Assignment ID"/>
+        <FIELD NAME="allowed_platforms" TYPE="char" LENGTH="100" NOTNULL="false" DEFAULT="github" SEQUENCE="false" COMMENT="Comma-separated list of allowed platforms"/>
+        <FIELD NAME="require_commits" TYPE="int" LENGTH="10" NOTNULL="false" DEFAULT="0" SEQUENCE="false" COMMENT="Minimum number of commits required"/>
+        <FIELD NAME="deadline_check" TYPE="int" LENGTH="1" NOTNULL="false" DEFAULT="1" SEQUENCE="false" COMMENT="Whether to check for commits after deadline"/>
+        <FIELD NAME="auto_sync" TYPE="int" LENGTH="1" NOTNULL="false" DEFAULT="1" SEQUENCE="false" COMMENT="Whether to auto-sync repositories"/>
+        <FIELD NAME="sync_interval" TYPE="int" LENGTH="10" NOTNULL="false" DEFAULT="3600" SEQUENCE="false" COMMENT="Sync interval in seconds"/>
+        <FIELD NAME="required_branch" TYPE="char" LENGTH="100" NOTNULL="false" SEQUENCE="false" COMMENT="Required branch name, if any"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="assignment" TYPE="foreign-unique" FIELDS="assignment" REFTABLE="assign" REFFIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="assignment_idx" UNIQUE="true" FIELDS="assignment"/>
+      </INDEXES>
+    </TABLE>
+
+    <!-- Table: assignsubmission_gitrepo_oauth - OAuth tokens -->
+    <TABLE NAME="assignsubmission_gitrepo_oauth" COMMENT="OAuth tokens for git platforms">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Moodle user ID"/>
+        <FIELD NAME="platform" TYPE="char" LENGTH="20" NOTNULL="true" SEQUENCE="false" COMMENT="Platform: github"/>
+        <FIELD NAME="access_token" TYPE="text" NOTNULL="true" SEQUENCE="false" COMMENT="Encrypted access token"/>
+        <FIELD NAME="refresh_token" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Encrypted refresh token"/>
+        <FIELD NAME="token_expires" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false" COMMENT="Token expiration timestamp"/>
+        <FIELD NAME="scope" TYPE="char" LENGTH="255" NOTNULL="false" SEQUENCE="false" COMMENT="OAuth scope"/>
+        <FIELD NAME="platform_userid" TYPE="char" LENGTH="100" NOTNULL="false" SEQUENCE="false" COMMENT="User ID on the platform"/>
+        <FIELD NAME="platform_username" TYPE="char" LENGTH="255" NOTNULL="false" SEQUENCE="false" COMMENT="Username on the platform"/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="userid" TYPE="foreign" FIELDS="userid" REFTABLE="user" REFFIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="userid_platform_idx" UNIQUE="true" FIELDS="userid, platform"/>
+        <INDEX NAME="platform_idx" UNIQUE="false" FIELDS="platform"/>
+      </INDEXES>
+    </TABLE>
+
+    <!-- Table: assignsubmission_gitrepo_issues - GitHub issues (synced) -->
+    <TABLE NAME="assignsubmission_gitrepo_issues" COMMENT="Synced GitHub issues for a repository submission">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="repoid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="FK to assignsubmission_gitrepo"/>
+        <FIELD NAME="issue_number" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="GitHub issue number"/>
+        <FIELD NAME="github_id" TYPE="char" LENGTH="40" NOTNULL="false" SEQUENCE="false" COMMENT="GitHub node id"/>
+        <FIELD NAME="title" TYPE="char" LENGTH="255" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="body" TYPE="text" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="state" TYPE="char" LENGTH="20" NOTNULL="false" DEFAULT="open" SEQUENCE="false"/>
+        <FIELD NAME="html_url" TYPE="char" LENGTH="500" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="author_login" TYPE="char" LENGTH="255" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="github_created_at" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="github_updated_at" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="repoid" TYPE="foreign" FIELDS="repoid" REFTABLE="assignsubmission_gitrepo" REFFIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="repoid_issue_idx" UNIQUE="true" FIELDS="repoid, issue_number"/>
+      </INDEXES>
+    </TABLE>
+
+    <!-- Table: assignsubmission_gitrepo_issue_comments - Moodle-posted issue comments (audit) -->
+    <TABLE NAME="assignsubmission_gitrepo_issue_comments" COMMENT="Issue comments posted from Moodle to GitHub">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="issueid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="body" TYPE="text" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="github_comment_id" TYPE="char" LENGTH="40" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="issueid" TYPE="foreign" FIELDS="issueid" REFTABLE="assignsubmission_gitrepo_issues" REFFIELDS="id"/>
+        <KEY NAME="userid" TYPE="foreign" FIELDS="userid" REFTABLE="user" REFFIELDS="id"/>
+      </KEYS>
+    </TABLE>
+  </TABLES>
+</XMLDB>

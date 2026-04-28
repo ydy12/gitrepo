@@ -1,0 +1,35 @@
+{{!
+    OAuth status display template.
+
+    Context variables:
+    * platform - Platform identifier (github)
+    * connected - Whether OAuth is connected
+    * username - Platform username if connected
+}}
+<div class="oauth-status-item mb-2" data-platform="{{platform}}">
+    {{#connected}}
+    <div class="alert alert-success oauth-status-connected d-flex align-items-center justify-content-between py-2">
+        <span>
+            <i class="fa fa-check-circle mr-2" aria-hidden="true"></i>
+            {{#str}}oauth_connected, assignsubmission_gitrepo, {{platform}}{{/str}}
+            {{#username}}
+            <strong class="ml-1">(@{{username}})</strong>
+            {{/username}}
+        </span>
+        <button type="button" class="btn btn-sm btn-outline-danger oauth-disconnect-btn" data-platform="{{platform}}">
+            {{#str}}disconnectaccount, assignsubmission_gitrepo, {{platform}}{{/str}}
+        </button>
+    </div>
+    {{/connected}}
+    {{^connected}}
+    <div class="alert alert-warning oauth-status-disconnected d-flex align-items-center justify-content-between py-2">
+        <span>
+            <i class="fa fa-exclamation-triangle mr-2" aria-hidden="true"></i>
+            {{#str}}oauth_notconnected, assignsubmission_gitrepo, {{platform}}{{/str}}
+        </span>
+        <button type="button" class="btn btn-sm btn-primary oauth-connect-btn" data-platform="{{platform}}">
+            {{#str}}connectaccount, assignsubmission_gitrepo, {{platform}}{{/str}}
+        </button>
+    </div>
+    {{/connected}}
+</div>

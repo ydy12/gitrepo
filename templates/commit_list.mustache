@@ -1,0 +1,68 @@
+{{!
+    Commit list template.
+
+    Context variables:
+    * commits - Array of commit objects
+    * has_commits - Boolean
+    * show_diff_link - Whether to show diff links
+    * platform - Platform name for external links
+}}
+<div class="commit-list-container">
+    {{#has_commits}}
+    <div class="commit-timeline">
+        {{#commits}}
+        <div class="commit-timeline-item">
+            <div class="d-flex justify-content-between align-items-start">
+                <div class="commit-info flex-grow-1">
+                    <div class="commit-header">
+                        <code class="commit-hash">{{short_hash}}</code>
+                        <span class="commit-message ml-2">{{message}}</span>
+                    </div>
+                    <div class="commit-meta mt-1">
+                        <small class="text-muted">
+                            <i class="fa fa-user mr-1" aria-hidden="true"></i>
+                            <span class="commit-author">{{author_name}}</span>
+                            <span class="commit-email text-muted">&lt;{{author_email}}&gt;</span>
+                            <span class="mx-2">·</span>
+                            <i class="fa fa-clock-o mr-1" aria-hidden="true"></i>
+                            <time class="commit-date" datetime="{{commit_date_iso}}">{{commit_date_formatted}}</time>
+                        </small>
+                    </div>
+                </div>
+                <div class="commit-stats text-right">
+                    <div class="stats-inline">
+                        {{#files_changed}}
+                        <span class="badge badge-secondary mr-1" title="{{#str}}fileschanged, assignsubmission_gitrepo{{/str}}">
+                            <i class="fa fa-file-o" aria-hidden="true"></i> {{files_changed}}
+                        </span>
+                        {{/files_changed}}
+                        <span class="badge badge-success" title="{{#str}}insertions, assignsubmission_gitrepo{{/str}}">
+                            +{{insertions}}
+                        </span>
+                        <span class="badge badge-danger" title="{{#str}}deletions, assignsubmission_gitrepo{{/str}}">
+                            -{{deletions}}
+                        </span>
+                    </div>
+                    {{#show_diff_link}}
+                    <div class="commit-actions mt-1">
+                        <a href="{{commit_url}}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">
+                            <i class="fa fa-external-link mr-1" aria-hidden="true"></i>
+                            {{#str}}viewdiff, assignsubmission_gitrepo{{/str}}
+                        </a>
+                    </div>
+                    {{/show_diff_link}}
+                </div>
+            </div>
+        </div>
+        {{/commits}}
+    </div>
+    {{/has_commits}}
+    {{^has_commits}}
+    <div class="empty-state">
+        <div class="icon">
+            <i class="fa fa-code-fork" aria-hidden="true"></i>
+        </div>
+        <p>{{#str}}nocommits, assignsubmission_gitrepo{{/str}}</p>
+    </div>
+    {{/has_commits}}
+</div>
